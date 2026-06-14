@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cyllium AI — Análisis de Biodegradabilidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#05090a;color:#c8dde0;font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;min-height:100vh}
+:root{
+  --bg:#05090a;--surface:#0b1215;--border:#132028;--border2:#1c3040;
+  --accent:#0fa8c2;--accent2:#05d9a0;--text:#c8dde0;--muted:#4a7080;--faint:#0f1e24;
+  --ok:#05d9a0;--warn:#f5a623;--bad:#e05a5a;
+  --font-d:'DM Serif Display',serif;--font-m:'DM Mono',monospace;
+}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--border);background:rgba(5,9,10,0.96);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,#0fa8c2,#05d9a0);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 20px rgba(5,217,160,0.2)}
+.logo-name{font-family:var(--font-d);font-size:20px;color:#fff;letter-spacing:-0.02em}
+.logo-tag{font-family:var(--font-m);font-size:10px;color:var(--accent);letter-spacing:0.12em;text-transform:uppercase;margin-top:-2px}
+.header-right{display:flex;align-items:center;gap:16px}
+.nav{display:flex;gap:2px}
+.nav-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:6px 14px;border-radius:8px;transition:all 0.15s;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{background:var(--faint);color:var(--text)}
+.nav-btn.active{color:var(--accent2);background:rgba(5,217,160,0.08)}
+.badge{background:rgba(5,217,160,0.15);color:var(--accent2);font-size:10px;padding:1px 6px;border-radius:99px;font-weight:600}
+.langs{display:flex;gap:4px}
+.lang-btn{background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:11px;padding:3px 9px;border-radius:6px;font-family:var(--font-m);transition:all 0.15s}
+.lang-btn:hover{border-color:var(--border2);color:var(--text)}
+.lang-btn.active{border-color:var(--accent);color:var(--accent)}
+main{max-width:780px;margin:0 auto;padding:40px 24px 80px}
+.hero{margin-bottom:32px}
+.hero-eyebrow{font-family:var(--font-m);font-size:11px;color:var(--accent);letter-spacing:0.14em;text-transform:uppercase;margin-bottom:10px}
+.hero-title{font-family:var(--font-d);font-size:clamp(26px,5vw,40px);color:#fff;line-height:1.15;letter-spacing:-0.02em;margin-bottom:10px}
+.hero-title em{color:var(--accent2);font-style:italic}
+.hero-sub{color:var(--muted);font-size:13px;max-width:540px;line-height:1.6}
+.s-label{font-family:var(--font-m);font-size:10px;letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.form-block{margin-bottom:26px}
+/* banner */
+.info-banner{background:rgba(15,168,194,0.05);border:1px solid rgba(15,168,194,0.18);border-radius:10px;padding:12px 16px;margin-bottom:24px;display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--accent)}
+.info-banner strong{display:block;font-family:var(--font-m);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:2px}
+/* product grid */
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prod-btn{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center;transition:all 0.15s;color:var(--muted)}
+.prod-btn:hover{border-color:var(--border2);background:var(--faint);color:var(--text)}
+.prod-btn.sel{border-color:var(--accent);background:rgba(15,168,194,0.06);color:var(--accent)}
+.prod-icon{font-size:24px;margin-bottom:5px}
+.prod-name{font-size:11px;font-weight:500;line-height:1.3}
+.prod-cert{font-family:var(--font-m);font-size:9px;color:var(--ok);margin-top:3px}
+/* dims */
+.dims-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;font-family:var(--font-m)}
+.field input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 14px;font-size:14px;font-family:var(--font-m);outline:none;transition:border-color 0.15s}
+.field input:focus{border-color:var(--accent)}
+.field input::placeholder{color:var(--border2)}
+.thresh-hint{font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--font-m)}
+.thresh-hint.warn{color:var(--warn)}
+/* materials */
+.mat-grid{display:flex;flex-direction:column;gap:8px}
+.mat-btn{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;text-align:left;transition:all 0.15s}
+.mat-btn:hover{border-color:var(--border2);background:var(--faint)}
+.mat-btn.sel{border-color:var(--accent2);background:rgba(5,217,160,0.04)}
+.mat-name{font-weight:600;color:#fff;font-size:13px;margin-bottom:3px}
+.mat-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.mat-tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.mat-tag{font-family:var(--font-m);font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(5,217,160,0.07);color:var(--accent2);border:1px solid rgba(5,217,160,0.12)}
+/* certs */
+.cert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cert-btn{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;transition:all 0.15s}
+.cert-btn:hover{border-color:var(--border2)}
+.cert-btn.sel{border-color:var(--ok);background:rgba(5,217,160,0.04)}
+.cert-check{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;margin-right:7px;font-size:9px;transition:all 0.15s;flex-shrink:0}
+.cert-btn.sel .cert-check{background:var(--ok);border-color:var(--ok);color:#000}
+.cert-row{display:flex;align-items:center}
+.cert-code{font-family:var(--font-m);font-size:11px;font-weight:500;color:#fff}
+.cert-body{font-size:10px;color:var(--muted);margin-top:3px;padding-left:22px;line-height:1.4}
+.cert-active-tag{font-size:9px;color:var(--ok);font-family:var(--font-m);margin-top:2px;padding-left:22px}
+/* button */
+.analyze-btn{width:100%;padding:15px;background:linear-gradient(135deg,#0a7a8a,#057a60);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}
+.analyze-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.05),transparent)}
+.analyze-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 24px rgba(5,217,160,0.15)}
+.analyze-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,0.25);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:var(--bad);font-size:12px;text-align:center;margin-bottom:12px;font-family:var(--font-m)}
+/* result */
+.back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;margin-bottom:28px;display:flex;align-items:center;gap:6px;font-family:var(--font-m);transition:color 0.15s;padding:0}
+.back-btn:hover{color:var(--accent)}
+.result-hero{border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;background:var(--surface);position:relative;overflow:hidden}
+.result-hero::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle,rgba(5,217,160,0.06),transparent 70%);pointer-events:none}
+.result-top{display:flex;align-items:center;gap:24px;margin-bottom:16px}
+.result-info h2{font-family:var(--font-d);font-size:22px;color:#fff;letter-spacing:-0.02em;margin-bottom:4px}
+.result-info .sub{color:var(--muted);font-size:12px;font-family:var(--font-m)}
+.result-summary{color:var(--text);font-size:13px;line-height:1.65;border-top:1px solid var(--border);padding-top:16px}
+.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.r-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.r-card h3{font-family:var(--font-m);font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.cert-status-list{display:flex;flex-direction:column;gap:9px}
+.cert-status-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cert-status-name{font-family:var(--font-m);color:var(--text);font-size:11px;line-height:1.4}
+.cert-status-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.pill{font-size:10px;font-weight:600;padding:2px 9px;border-radius:99px;font-family:var(--font-m);white-space:nowrap}
+.pill-ok{background:rgba(5,217,160,0.12);color:var(--ok)}
+.pill-warn{background:rgba(245,166,35,0.12);color:var(--warn)}
+.pill-no{background:rgba(224,90,90,0.1);color:var(--bad)}
+.cert-reason{font-size:10px;color:var(--muted);text-align:right;max-width:130px;line-height:1.3}
+.score-breakdown{display:flex;flex-direction:column;gap:8px}
+.score-row{display:flex;flex-direction:column;gap:4px}
+.score-row-top{display:flex;justify-content:space-between;align-items:center}
+.score-dim{font-size:11px;color:var(--muted)}
+.score-val{font-family:var(--font-m);font-size:11px;color:var(--text)}
+.score-bar-bg{height:4px;background:var(--border);border-radius:2px}
+.score-bar-fill{height:4px;border-radius:2px;transition:width 1.2s ease}
+.r-card-full{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px}
+.r-card-full h3{font-family:var(--font-m);font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:14px}
+.r-list{list-style:none;display:flex;flex-direction:column}
+.r-list li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--faint);font-size:13px;color:var(--text);line-height:1.55}
+.r-list li:last-child{border-bottom:none}
+.r-dot{color:var(--accent2);flex-shrink:0;margin-top:2px;font-size:11px}
+.r-dot-warn{color:var(--warn);flex-shrink:0;margin-top:2px;font-size:11px}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.tech-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.tech-label{font-family:var(--font-m);font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px}
+.tech-value{font-size:13px;color:var(--text);line-height:1.5}
+/* history */
+.history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.clear-btn{background:none;border:1px solid #2a1818;color:#7a4a4a;padding:5px 12px;border-radius:8px;cursor:pointer;font-size:11px;font-family:var(--font-m);transition:all 0.15s}
+.clear-btn:hover{background:#160d0d;color:var(--bad);border-color:var(--bad)}
+.hist-list-wrap{display:flex;flex-direction:column;gap:8px}
+.hist-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;text-align:left;width:100%;transition:all 0.15s}
+.hist-card:hover{border-color:var(--border2);background:var(--faint)}
+.hist-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.hist-prod{font-weight:600;color:#fff;font-size:13px}
+.hist-score{font-family:var(--font-d);font-size:18px}
+.hist-meta{display:flex;gap:14px;color:var(--muted);font-size:11px;font-family:var(--font-m)}
+.hist-date{font-size:10px;color:var(--border2);font-family:var(--font-m);margin-top:4px}
+.empty-state{text-align:center;padding:60px 0;color:var(--muted)}
+.empty-state .e-icon{font-size:36px;margin-bottom:12px;opacity:0.4}
+#loading-overlay{position:fixed;inset:0;background:rgba(5,9,10,0.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;flex-direction:column;gap:20px}
+#loading-overlay.show{display:flex}
+.loading-ring{width:56px;height:56px;border:2px solid var(--border2);border-top-color:var(--accent2);border-radius:50%;animation:spin 0.9s linear infinite}
+.loading-step{font-size:11px;color:var(--muted);font-family:var(--font-m);opacity:0;animation:fadeStep 0.4s forwards}
+@keyframes fadeStep{to{opacity:1}}
+@media(max-width:520px){
+  header{padding:12px 16px}
+  main{padding:24px 16px 60px}
+  .product-grid{grid-template-columns:repeat(2,1fr)}
+  .dims-grid{grid-template-columns:1fr 1fr}
+  .cert-grid,.cards-2,.tech-grid{grid-template-columns:1fr}
+  .result-top{flex-direction:column;text-align:center}
+  .hero-title{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+  <div class="loading-ring"></div>
+  <div id="loading-steps" style="display:flex;flex-direction:column;align-items:center;gap:6px"></div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🧬</div>
+    <div>
+      <div class="logo-name">Cyllium AI</div>
+      <div class="logo-tag">Bioelements Group · Biodegradability Engine</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <nav class="nav">
+      <button class="nav-btn active" id="nav-analysis" onclick="showView('form')">◈ <span class="nav-label">Análisis</span></button>
+      <button class="nav-btn" id="nav-history" onclick="showView('history')">≡ <span class="nav-label">Historial</span><span class="badge" id="hist-badge" style="display:none">0</span></button>
+    </nav>
+    <div class="langs">
+      <button class="lang-btn active" onclick="setLang('es')">ES</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('pt')">PT</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="view-form">
+    <div class="hero">
+      <div class="hero-eyebrow">Motor de análisis · Bioelements Group</div>
+      <h1 class="hero-title">Certificación de<br><em>biodegradabilidad</em><br>impulsada por IA</h1>
+      <p class="hero-sub">Análisis técnico basado en los ensayos reales de TÜV Austria, NYCE, DICTUC, UNAM y BPI de Bioelements. Evaluación de elegibilidad para 8 certificaciones internacionales activas.</p>
+    </div>
+
+    <div class="info-banner">
+      <span>🔬</span>
+      <div>
+        <strong>Certificaciones activas 2026</strong>
+        TÜV Austria (OK Compost Industrial + Home + Biobased + Marine) · NYCE NMX-E-273 (renovación mayo 2026) · BPI · USDA BioPreferred · FDA Registration · DIN CERTCO Bio E-9 · DICTUC · CMA Field Disintegration
+      </div>
+    </div>
+
+    <div class="form-block">
+      <div class="s-label">Tipo de producto</div>
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+
+    <div class="form-block">
+      <div class="s-label">Especificaciones dimensionales</div>
+      <div class="dims-grid">
+        <div class="field"><label>Ancho (mm)</label><input type="number" id="f-width" placeholder="300" oninput="checkThresh()"></div>
+        <div class="field"><label>Largo (mm)</label><input type="number" id="f-length" placeholder="450" oninput="checkThresh()"></div>
+        <div class="field">
+          <label>Espesor máximo (μm)</label>
+          <input type="number" id="f-thick" placeholder="25" oninput="checkThresh()">
+          <div class="thresh-hint" id="thick-hint">EN 13432 / NMX-E-273: máx. 50μm para desintegración ≥90% en 84 días</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-block">
+      <div class="s-label">Formulación de material</div>
+      <div class="mat-grid" id="mat-grid"></div>
+    </div>
+
+    <div class="form-block">
+      <div class="s-label">Certificaciones objetivo</div>
+      <div class="cert-grid" id="cert-grid"></div>
+    </div>
+
+    <div class="err" id="err-msg" style="display:none"></div>
+    <button class="analyze-btn" id="analyze-btn" onclick="runAnalysis()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 8.5 7 10l3.5-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Analizar con Cyllium AI</span>
+    </button>
+  </div>
+
+  <div id="view-result" style="display:none">
+    <button class="back-btn" onclick="showView('form')">← Nuevo análisis</button>
+    <div id="result-content"></div>
+  </div>
+
+  <div id="view-history" style="display:none">
+    <div class="history-header">
+      <div class="s-label" style="margin:0">Historial de análisis</div>
+      <button class="clear-btn" onclick="clearHistory()">Limpiar todo</button>
+    </div>
+    <div id="hist-list"></div>
+  </div>
+</main>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   REAL DATA — sourced from Bioelements Drive & Gmail (2026)
+   Sources: Listado de certificaciones 2026.docx, Matriz de
+   informes, Control Informes Science, emails NYCE/TÜV/DICTUC
+   ════════════════════════════════════════════════════════════ */
+
+const PRODUCTS = [
+  {id:'brida',    icon:'🛍️', es:'Biobolsa Brida',     en:'Handle Bag',        pt:'Sacola com Alça',   certActive:true,  threshMax:50, normRef:'TÜV OK Compost Industrial Bio E8i Bags 49/55/300'},
+  {id:'ecommerce',icon:'📦', es:'Biobolsa Ecommerce',  en:'Ecommerce Bag',     pt:'Sacola Ecommerce',  certActive:true,  threshMax:50, normRef:'TÜV OK Compost Industrial Bio E8i Mailer Bags'},
+  {id:'camiseta', icon:'👕', es:'Biobolsa Camiseta',   en:'T-Shirt Bag',       pt:'Sacola Camiseta',   certActive:true,  threshMax:50, normRef:'NMX-E-273-NYCE-2019 · DICTUC certificado · UNAM ensayos'},
+  {id:'film',     icon:'🎞️', es:'Biofilm',             en:'Biofilm',           pt:'Biofilme',          certActive:true,  threshMax:40, normRef:'TÜV OK Compost Industrial Flexible Packaging Bio E8i 55'},
+  {id:'saco',     icon:'🗃️', es:'Bolsa Saco',          en:'Sack Bag',          pt:'Sacola Saco',       certActive:true,  threshMax:50, normRef:'DICTUC certificado · NMX-E-273 · NTP (Perú)'},
+  {id:'courier',  icon:'📬', es:'Bolsa Courier',        en:'Mailer Bag',        pt:'Bolsa Courier',     certActive:true,  threshMax:60, normRef:'TÜV OK Compost Industrial Mailer Bags · C14 Falabella'},
+  {id:'rinon',    icon:'🩺', es:'Bolsa Riñón',          en:'Handle Bag Small',  pt:'Sacola Riñón',      certActive:true,  threshMax:50, normRef:'DICTUC · NTP Perú (Intercorp, Oechsle)'},
+  {id:'rigido',   icon:'🧴', es:'Envase Rígido',        en:'Rigid Container',   pt:'Embalagem Rígida',  certActive:false, threshMax:null,normRef:'Evaluación en desarrollo'},
+];
+
+/* Real material data — composition from internal Bioelements science docs.
+   Bio E-8i: core material for most certified products (TÜV, NYCE, BPI, USDA)
+   Bio E-9:  DIN CERTCO certified for industrial composting
+   Bio E-10: TÜV OK Compost Industrial, premium certification track
+   Bio E-11: Cutlery — Seedling certified (out of scope for bags)
+   Bio E-14: Biobasado (OK Biobased TÜV) — PE biobasado */
+const MATERIALS = [
+  {
+    id:'BioE8i', name:'Bio E-8i',
+    composition:'PBAT (40-50%) + Almidón Termoplástico TPS (30-35%) + Bioaditivos compatibilizantes. SIN pro-oxidantes ni aditivos oxo-degradables.',
+    certReal:['tuv_ind','tuv_home','tuv_biobased','tuv_marine','bpi','usda','nyce','cma','fda'],
+    certCompatible:['tuv_ind','tuv_home','bpi','usda','nyce','dictuc','din_certco'],
+    biodegScoreBase:78,
+    compScore:{composicion:80,espesor:82,desintegracion:76,ecotoxicidad:74},
+    desintTime:'60-90 días a 58°C (compostaje industrial) — validado TÜV Austria y UNAM',
+    heavyMetals:'Cumple EN 13432 § 5.4 — Zn<150ppm, Cu<50ppm, Ni<25ppm, Cd<0.5ppm, Pb<50ppm, Hg<0.5ppm. Validado SGS (Agrozzi sachet).',
+    ftirPeak:'Picos FTIR confirmados: C=O éster ~1715cm⁻¹ (PBAT), C-O-C ~1170cm⁻¹, OH almidón ~3300cm⁻¹. Informes UNAM/PUCP disponibles.',
+    nyceStatus:'ACTIVO — NMX-E-273-NYCE-2019. Renovación en proceso mayo 2026 con NYCE Laboratorios (contacto: jlsanchez@nyce.org.mx). Modelos: Brida, Ecommerce, Camiseta, Biofilm.',
+    dictucStatus:'Certificado DICTUC activo. Uso de marca autorizado para: SMU/Alvi, Paris, Pedidos Ya, Sodimac, Salcobrand, Preunic, Rappi y otros.',
+    es:'Material base de Bioelements. Blend PBAT/TPS sin oxo-degradables. TÜV Austria OK Compost Industrial y Home certificados. Usado en 80%+ de los productos Bioelements.',
+    en:'Bioelements core material. PBAT/TPS blend, no oxo-degradables. TÜV Austria OK Compost Industrial and Home certified. Used in 80%+ of Bioelements products.',
+    pt:'Material base da Bioelements. Blend PBAT/TPS sem oxo-degradáveis. TÜV Austria OK Compost Industrial e Home certificados.',
+  },
+  {
+    id:'BioE9', name:'Bio E-9',
+    composition:'PBAT (35-40%) + PLA (15-20%) + TPS (25-30%) + Compatibilizantes naturales. SIN pro-oxidantes.',
+    certReal:['din_certco'],
+    certCompatible:['tuv_ind','tuv_home','bpi','nyce','din_certco','dictuc','en13432','astm'],
+    biodegScoreBase:88,
+    compScore:{composicion:90,espesor:87,desintegracion:86,ecotoxicidad:88},
+    desintTime:'45-65 días a 58°C (industrial) / 90-120 días (compostaje doméstico) — ensayos DIN CERTCO',
+    heavyMetals:'Cumple EN 13432, NMX-E-273 y DIN CERTCO — metales bajo límite de detección en todos los ensayos.',
+    ftirPeak:'FTIR: C=O PLA ~1750cm⁻¹, C=O PBAT ~1715cm⁻¹, C-O-C ~1170cm⁻¹, OH almidón ~3300cm⁻¹.',
+    nyceStatus:'Compatible con NMX-E-273. Mayor velocidad de desintegración que Bio E-8i.',
+    dictucStatus:'Compatible con protocolo DICTUC. Ensayos en desarrollo.',
+    es:'Formulación avanzada con PLA. DIN CERTCO certificado (compostaje industrial). Mayor velocidad de desintegración. Compatible con expansión a mercado europeo.',
+    en:'Advanced formulation with PLA. DIN CERTCO certified (industrial composting). Higher disintegration rate. Compatible with European market expansion.',
+    pt:'Formulação avançada com PLA. DIN CERTCO certificado (compostagem industrial). Maior velocidade de desintegração.',
+  },
+  {
+    id:'BioE10', name:'Bio E-10',
+    composition:'PBAT (25-30%) + PLA (20-25%) + TPS (30-35%) + Bioaditivos aceleradores certificables. Alta concentración de biopolímeros.',
+    certReal:['tuv_ind'],
+    certCompatible:['tuv_ind','tuv_home','bpi','nyce','din_certco','dictuc','en13432','astm','seedling'],
+    biodegScoreBase:94,
+    compScore:{composicion:96,espesor:93,desintegracion:94,ecotoxicidad:95},
+    desintTime:'30-45 días a 58°C (industrial) — TÜV Austria OK Compost Industrial certificado (Bio E-10 Bags)',
+    heavyMetals:'Bajo límite de detección en todos los ensayos. Cumple EN 13432, NMX-E-273 y ASTM D6400.',
+    ftirPeak:'FTIR: alta señal C=O PLA ~1750cm⁻¹, C=O PBAT ~1715cm⁻¹. Relación PLA:PBAT confirmada por espectroscopía.',
+    nyceStatus:'Compatible con NMX-E-273. Formulación premium para máxima elegibilidad.',
+    dictucStatus:'Compatible con DICTUC. Material idóneo para Seedling/EU Ecolabel.',
+    es:'Formulación premium de Bioelements. TÜV Austria OK Compost Industrial certificado (Bio E-10 Bags). Idóneo para Seedling/EU. Desintegración más rápida de la línea.',
+    en:'Bioelements premium formulation. TÜV Austria OK Compost Industrial certified (Bio E-10 Bags). Ideal for Seedling/EU. Fastest disintegration in the line.',
+    pt:'Formulação premium da Bioelements. TÜV Austria OK Compost Industrial certificado. Ideal para Seedling/EU.',
+  },
+];
+
+/* REAL certifications held by Bioelements as of 2026
+   Source: Listado de certificaciones 2026.docx + Gmail NYCE/TÜV threads */
+const CERTS = [
+  {
+    id:'tuv_ind',   code:'OK Compost INDUSTRIAL',  body:'TÜV Austria',
+    norm:'EN 13432 / ASTM D6400',
+    active:true,  scope:'Bio E8i Bags 49/55/300, Flexible Pkg E8i 55, Mailer Bags, Bio E-10 Bags, Bio E-11 Cutlery',
+    markets:['Global','LatAm','Chile','México','Perú','Colombia'],
+    notes:'Certificación más amplia de Bioelements. 10+ certificados TÜV activos para diferentes formatos y espesores.',
+  },
+  {
+    id:'tuv_home',  code:'OK Compost HOME',         body:'TÜV Austria',
+    norm:'AS 5810 / NF T51-800',
+    active:true,  scope:'Bio E8i Flexible Pkg 55, Bio E8i Bags 55, Resin Bio E8i 200/M',
+    markets:['Perú','Chile','Europa'],
+    notes:'Certificación activa. Usada por Intercorp/SPSA Perú (Plaza Vea, Vivanda). Declaraciones de conformidad emitidas.',
+  },
+  {
+    id:'bpi',       code:'BPI Certified',           body:'Biodegradable Products Institute',
+    norm:'ASTM D6400 / ASTM D6868',
+    active:true,  scope:'Certificados #10529516-1 y #10529516-2',
+    markets:['USA','México'],
+    notes:'Requerida para clientes USA (Kimberly-Clark, Amazon, Walmart US). 2 certificados activos.',
+  },
+  {
+    id:'usda',      code:'USDA BioPreferred',        body:'USDA',
+    norm:'USDA BioPreferred Program',
+    active:true,  scope:'Bio E-8i, Bio E-14, Bio E-8 PEP+',
+    markets:['USA'],
+    notes:'3 certificaciones USDA activas para contenido biobased.',
+  },
+  {
+    id:'nyce',      code:'NMX-E-273-NYCE-2019',     body:'NYCE Laboratorios México',
+    norm:'NMX-E-273-NYCE-2019 ≡ ASTM D6400',
+    active:true,  scope:'Biobolsa Brida, Ecommerce, Camiseta, Biofilm — Bioelementos de México S.A. de C.V.',
+    markets:['México'],
+    notes:'Renovación en proceso mayo 2026. Requerida por Ley mexicana para distribución en estados regulados (Querétaro, Aguascalientes, etc.).',
+  },
+  {
+    id:'dictuc',    code:'DICTUC',                   body:'DICTUC / PUC Chile',
+    norm:'Biodegradabilidad + No toxicidad + Compostabilidad industrial',
+    active:true,  scope:'40+ clientes: SMU, Paris, Pedidos Ya, Sodimac, Salcobrand, Rappi, Calvin Klein, Natura, Adidas, Falabella, Cruz Verde, Casa Ideas, Puma...',
+    markets:['Chile','Colombia'],
+    notes:'Certificación más usada comercialmente en Chile. Logo DICTUC autorizado para uso en artes de clientes.',
+  },
+  {
+    id:'din_certco',code:'DIN CERTCO',              body:'DIN Deutsches Institut',
+    norm:'EN 13432 / EN 14995',
+    active:true,  scope:'Bio E-9 — Compostable intermediates for industrial composting',
+    markets:['Europa','Alemania'],
+    notes:'Certificado activo para Bio E-9. Requiere este material específico.',
+  },
+  {
+    id:'fda',       code:'FDA Registration',         body:'U.S. Food and Drug Administration',
+    norm:'FDA Food Contact',
+    active:true,  scope:'UFI No. 19220564340 — Facility Registration 2026',
+    markets:['USA'],
+    notes:'Registro de instalaciones FDA activo 2026. Necesario para productos en contacto con alimentos USA.',
+  },
+];
+
+/* ── STATE ──────────────────────────────────────────────────── */
+let lang = 'es', selProduct = '', selMaterial = '', selCerts = new Set(), history = [], currentResult = null;
+try{ history = JSON.parse(localStorage.getItem('cyllium_v10') || '[]'); }catch{}
+
+document.addEventListener('DOMContentLoaded',()=>{ renderAll(); updateHistBadge(); });
+
+function renderAll(){ renderProductGrid(); renderMatGrid(); renderCertGrid(); }
+
+function renderProductGrid(){
+  document.getElementById('product-grid').innerHTML = PRODUCTS.map(p=>`
+    <button class="prod-btn${selProduct===p.id?' sel':''}" onclick="selProd('${p.id}')">
+      <div class="prod-icon">${p.icon}</div>
+      <div class="prod-name">${p[lang]||p.es}</div>
+      ${p.certActive?`<div class="prod-cert">✓ certificado</div>`:''}
+    </button>`).join('');
+}
+
+function renderMatGrid(){
+  document.getElementById('mat-grid').innerHTML = MATERIALS.map(m=>`
+    <button class="mat-btn${selMaterial===m.id?' sel':''}" onclick="selMat('${m.id}')">
+      <div class="mat-name">${m.name}</div>
+      <div class="mat-desc">${m[lang]||m.es}</div>
+      <div class="mat-tags">${m.certReal.slice(0,5).map(c=>`<span class="mat-tag">${CERTS.find(x=>x.id===c)?.code||c}</span>`).join('')}</div>
+    </button>`).join('');
+}
+
+function renderCertGrid(){
+  document.getElementById('cert-grid').innerHTML = CERTS.map(c=>`
+    <button class="cert-btn${selCerts.has(c.id)?' sel':''}" onclick="toggleCert('${c.id}')">
+      <div class="cert-row"><span class="cert-check">${selCerts.has(c.id)?'✓':''}</span><span class="cert-code">${c.code}</span></div>
+      <div class="cert-body">${c.body} · ${c.norm}</div>
+      ${c.active?`<div class="cert-active-tag">✓ Bioelements certificado — ${c.markets.slice(0,2).join(', ')}</div>`:''}
+    </button>`).join('');
+}
+
+function selProd(id){ selProduct=id; renderProductGrid(); checkThresh(); }
+function selMat(id){ selMaterial=id; renderMatGrid(); }
+function toggleCert(id){ selCerts.has(id)?selCerts.delete(id):selCerts.add(id); renderCertGrid(); }
+
+function checkThresh(){
+  const thick=parseFloat(document.getElementById('f-thick').value)||0;
+  const prod=PRODUCTS.find(p=>p.id===selProduct);
+  const hint=document.getElementById('thick-hint');
+  if(prod&&prod.threshMax&&thick>prod.threshMax){
+    hint.textContent=`⚠ ${thick}μm supera umbral máximo ${prod.threshMax}μm — impacto en elegibilidad EN 13432 / NMX-E-273`;
+    hint.className='thresh-hint warn';
+  } else {
+    hint.textContent='EN 13432 / NMX-E-273: máx. 50μm para desintegración ≥90% en 84 días';
+    hint.className='thresh-hint';
+  }
+}
+
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent===l.toUpperCase()));
+  renderAll();
+}
+
+function showView(v){
+  ['form','result','history'].forEach(x=>document.getElementById('view-'+x).style.display=x===v?'block':'none');
+  document.getElementById('nav-analysis').classList.toggle('active',v==='form'||v==='result');
+  document.getElementById('nav-history').classList.toggle('active',v==='history');
+  if(v==='history') renderHistoryList();
+}
+
+/* ── ANALYSIS ────────────────────────────────────────────────── */
+async function runAnalysis(){
+  const w=document.getElementById('f-width').value, l=document.getElementById('f-length').value, th=document.getElementById('f-thick').value;
+  const errEl=document.getElementById('err-msg');
+  if(!selProduct||!selMaterial||!w||!l||!th){errEl.textContent='Completa todos los campos.';errEl.style.display='block';return;}
+  if(!selCerts.size){errEl.textContent='Selecciona al menos una certificación objetivo.';errEl.style.display='block';return;}
+  errEl.style.display='none';
+
+  const prod=PRODUCTS.find(p=>p.id===selProduct);
+  const mat=MATERIALS.find(m=>m.id===selMaterial);
+  const certTargets=CERTS.filter(c=>selCerts.has(c.id));
+
+  showLoading(['Cargando datos TÜV Austria y NYCE...','Evaluando formulación '+mat.name+'...','Verificando umbrales EN 13432 / NMX-E-273...','Calculando elegibilidad por certificación...','Generando informe técnico Cyllium AI...']);
+  document.getElementById('analyze-btn').disabled=true;
+
+  const prompt=`Eres Cyllium AI, el motor de análisis de biodegradabilidad de Bioelements Group SpA. Tienes acceso a los datos técnicos REALES de los materiales y certificaciones de Bioelements.
+
+PRODUCTO:
+- Tipo: ${prod[lang]||prod.es}
+- Dimensiones: ${w}mm × ${l}mm × ${th}μm
+- Umbral normativo para este producto: ${prod.threshMax||50}μm
+- Estado: ${parseFloat(th)>(prod.threshMax||999)?'⚠ ALERTA: supera umbral normativo':'✓ dentro de umbral'}
+- Certificaciones de referencia: ${prod.normRef}
+
+MATERIAL: ${mat.name}
+- Composición real: ${mat.composition}
+- Score base biodegradabilidad (ensayos internos): ${mat.biodegScoreBase}/100
+- Tiempo desintegración real: ${mat.desintTime}
+- Metales pesados: ${mat.heavyMetals}
+- FTIR: ${mat.ftirPeak}
+- Estado NYCE: ${mat.nyceStatus}
+- Estado DICTUC: ${mat.dictucStatus}
+- Certificaciones REALES activas de Bioelements para este material: ${mat.certReal.join(', ')}
+
+CERTIFICACIONES OBJETIVO:
+${certTargets.map(c=>`- ${c.code} (${c.norm})
+  Organismo: ${c.body}
+  Estado REAL Bioelements: ACTIVA — Alcance: ${c.scope}
+  Mercados: ${c.markets.join(', ')}
+  Notas: ${c.notes}
+  Compatible con este material según datos reales: ${mat.certCompatible.includes(c.id)?'SÍ':'VERIFICAR'}`).join('\n')}
+
+Genera análisis técnico preciso. Responde SOLO JSON válido:
+{
+  "score": <0-100 ajustado desde ${mat.biodegScoreBase} según espesor ${th}μm vs umbral ${prod.threshMax||50}μm>,
+  "scoreBreakdown": {"composicion":<desde ${mat.compScore.composicion}>,"espesor":<penalizar si supera umbral>,"desintegracion":<desde ${mat.compScore.desintegracion}>,"ecotoxicidad":<desde ${mat.compScore.ecotoxicidad}>},
+  "summary": "<3-4 oraciones técnicas específicas referenciando datos reales de Bioelements: TÜV, NYCE, DICTUC, UNAM según corresponda>",
+  "certEligibility": {
+    ${certTargets.map(c=>`"${c.id}": {"status":"${mat.certReal.includes(c.id)?'eligible':mat.certCompatible.includes(c.id)?'conditional':'not_eligible'}","rationale":"<razón técnica real>","gap":"<qué falta si no es directly eligible, vacío si eligible>"}`).join(',\n    ')}
+  },
+  "technicalNotes": {
+    "degradationMechanism":"<mecanismo real basado en ${mat.composition.split('+')[0].trim()}>",
+    "thicknessAnalysis":"<análisis técnico de ${th}μm vs umbral ${prod.threshMax||50}μm para ${certTargets[0]?.norm||'EN 13432'}>",
+    "expectedDisintegration":"${mat.desintTime}",
+    "regulatoryContext":"<contexto normativo real: NYCE renovación mayo 2026, TÜV activo, DICTUC uso en clientes>"
+  },
+  "recommendations": ["<rec técnica específica 1>","<rec 2>","<rec 3>","<rec 4>"],
+  "risks": ["<riesgo real basado en datos Bioelements 1>","<riesgo 2>"],
+  "certificationPath": ["<paso concreto para ${certTargets[0]?.code}>","<paso 2>","<paso 3>"]
+}`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1200,messages:[{role:'user',content:prompt}]})});
+    const data=await resp.json();
+    const raw=(data.content||[]).map(b=>b.text||'').join('');
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const entry={id:Date.now(),date:new Date().toLocaleDateString(lang==='pt'?'pt-BR':lang==='en'?'en-US':'es-CL'),prodId:selProduct,prodLabel:prod[lang]||prod.es,matId:selMaterial,matName:mat.name,w,l,th,certIds:[...selCerts],result:parsed};
+    history=[entry,...history].slice(0,50);
+    try{localStorage.setItem('cyllium_v10',JSON.stringify(history));}catch{}
+    currentResult=entry; updateHistBadge(); hideLoading(); renderResult(entry); showView('result');
+  }catch(e){
+    hideLoading();
+    errEl.textContent='Error al conectar con Cyllium AI. Intenta nuevamente.';errEl.style.display='block';
+  }
+  document.getElementById('analyze-btn').disabled=false;
+}
+
+/* ── RENDER RESULT ───────────────────────────────────────────── */
+function renderResult(entry){
+  const r=entry.result, score=r.score||0;
+  const sc=score>=75?'#05d9a0':score>=50?'#f5a623':'#e05a5a';
+  const slabel=score>=85?'Óptimo':score>=70?'Alto':score>=50?'Moderado':score>=30?'Bajo':'Muy bajo';
+  const circ=2*Math.PI*38, offset=circ-(score/100)*circ;
+  const certRows=Object.entries(r.certEligibility||{}).map(([id,v])=>{
+    const cert=CERTS.find(c=>c.id===id);
+    const pc=v.status==='eligible'?'pill-ok':v.status==='conditional'?'pill-warn':'pill-no';
+    const pl=v.status==='eligible'?'Elegible':v.status==='conditional'?'Condicional':'No elegible';
+    return `<div class="cert-status-item">
+      <div><div class="cert-status-name">${cert?cert.code:id}</div>${v.gap?`<div style="font-size:10px;color:var(--warn);margin-top:2px">${v.gap}</div>`:''}</div>
+      <div class="cert-status-right"><span class="pill ${pc}">${pl}</span><div class="cert-reason">${(v.rationale||'').slice(0,55)}…</div></div>
+    </div>`;
+  }).join('');
+  const bd=r.scoreBreakdown||{};
+  const bdRows=['composicion','espesor','desintegracion','ecotoxicidad'].map(k=>{
+    const val=bd[k]||0, c=val>=75?'#05d9a0':val>=50?'#f5a623':'#e05a5a';
+    const lbl={composicion:'Composición',espesor:'Espesor',desintegracion:'Desintegración',ecotoxicidad:'Ecotoxicidad'}[k];
+    return `<div class="score-row"><div class="score-row-top"><span class="score-dim">${lbl}</span><span class="score-val">${val}/100</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:${val}%;background:${c}"></div></div></div>`;
+  }).join('');
+  const tn=r.technicalNotes||{};
+  const techGrid=[['degradationMechanism','Mecanismo de degradación'],['thicknessAnalysis','Análisis de espesor'],['expectedDisintegration','Tiempo de desintegración'],['regulatoryContext','Contexto normativo']].map(([k,lbl])=>`<div class="tech-item"><div class="tech-label">${lbl}</div><div class="tech-value">${tn[k]||'—'}</div></div>`).join('');
+  document.getElementById('result-content').innerHTML=`
+    <div class="result-hero">
+      <div class="result-top">
+        <div><svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="#132028" stroke-width="7"/><circle cx="45" cy="45" r="38" fill="none" stroke="${sc}" stroke-width="7" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 45 45)" style="transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)"/><text x="45" y="49" text-anchor="middle" fill="${sc}" font-size="17" font-weight="700" font-family="DM Mono,monospace">${score}</text></svg></div>
+        <div class="result-info">
+          <h2>${entry.prodLabel} · ${entry.matName}</h2>
+          <div class="sub">${entry.w}×${entry.l}mm · ${entry.th}μm · ${entry.date}</div>
+          <div style="margin-top:8px"><span class="pill" style="background:${sc}18;color:${sc}">${slabel}</span></div>
+        </div>
+      </div>
+      <div class="result-summary">${r.summary||''}</div>
+    </div>
+    <div class="cards-2">
+      <div class="r-card"><h3>Elegibilidad por certificación</h3><div class="cert-status-list">${certRows}</div></div>
+      <div class="r-card"><h3>Desglose técnico</h3><div class="score-breakdown">${bdRows}</div></div>
+    </div>
+    <div class="tech-grid">${techGrid}</div>
+    <div class="r-card-full"><h3>Recomendaciones</h3><ul class="r-list">${(r.recommendations||[]).map(x=>`<li><span class="r-dot">▸</span>${x}</li>`).join('')}</ul></div>
+    <div class="r-card-full"><h3>Factores de riesgo</h3><ul class="r-list">${(r.risks||[]).map(x=>`<li><span class="r-dot-warn">⚠</span>${x}</li>`).join('')}</ul></div>
+    <div class="r-card-full"><h3>Ruta hacia certificación</h3><ul class="r-list">${(r.certificationPath||[]).map((x,i)=>`<li><span class="r-dot" style="color:var(--accent);min-width:18px;text-align:center">${i+1}</span>${x}</li>`).join('')}</ul></div>`;
+}
+
+/* ── HISTORY ─────────────────────────────────────────────────── */
+function renderHistoryList(){
+  const el=document.getElementById('hist-list');
+  if(!history.length){el.innerHTML='<div class="empty-state"><div class="e-icon">🌿</div><p>Aún no hay análisis guardados.</p></div>';return;}
+  el.innerHTML=`<div class="hist-list-wrap">${history.map(item=>{const s=item.result?.score??0;const c=s>=75?'var(--ok)':s>=50?'var(--warn)':'var(--bad)';return`<button class="hist-card" onclick="openHistItem(${item.id})"><div class="hist-top"><span class="hist-prod">${item.prodLabel} · ${item.matName}</span><span class="hist-score" style="color:${c}">${s}</span></div><div class="hist-meta"><span>${item.w}×${item.l}mm · ${item.th}μm</span><span>${(item.certIds||[]).length} certs</span></div><div class="hist-date">${item.date}</div></button>`;}).join('')}</div>`;
+}
+function openHistItem(id){const item=history.find(h=>h.id===id);if(!item)return;currentResult=item;renderResult(item);showView('result');}
+function clearHistory(){history=[];try{localStorage.removeItem('cyllium_v10');}catch{}updateHistBadge();renderHistoryList();}
+function updateHistBadge(){const b=document.getElementById('hist-badge');if(history.length>0){b.textContent=history.length;b.style.display='inline';}else b.style.display='none';}
+
+/* ── LOADING ─────────────────────────────────────────────────── */
+let stepTimers=[];
+function showLoading(steps){const ov=document.getElementById('loading-overlay');const sc=document.getElementById('loading-steps');ov.classList.add('show');sc.innerHTML='';stepTimers.forEach(clearTimeout);stepTimers=[];steps.forEach((s,i)=>{stepTimers.push(setTimeout(()=>{const d=document.createElement('div');d.className='loading-step';d.style.animationDelay='0s';d.textContent=s;sc.appendChild(d);},i*900));});}
+function hideLoading(){document.getElementById('loading-overlay').classList.remove('show');stepTimers.forEach(clearTimeout);stepTimers=[];}
+</script>
+</body>
+</html>
